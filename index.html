@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Radar Clients IA - Trouvez vos acheteurs en direct</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Radar Clients">
+  <meta name="theme-color" content="#0f172a">
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
+    .container { max-width: 520px; margin: 0 auto; }
+    .card { background: #1e293b; border-radius: 16px; padding: 20px; margin-bottom: 16px; border: 1px solid #334155; }
+    h1 { font-size: 1.4rem; margin: 0 0 8px; color: #38bdf8; }
+    .badge { display: inline-block; background: #0284c7; color: #fff; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; margin-bottom: 12px; }
+    label { display: block; font-size: 0.88rem; margin: 12px 0 6px; color: #cbd5e1; }
+    input, textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 1rem; }
+    button { width: 100%; padding: 14px; border: none; border-radius: 10px; background: #10b981; color: #fff; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 16px; }
+    button:disabled { background: #475569; }
+    .upload-box { border: 2px dashed #38bdf8; border-radius: 12px; padding: 16px; text-align: center; background: #0f172a; cursor: pointer; margin-top: 6px; }
+    #preview-img { max-width: 100%; max-height: 180px; border-radius: 10px; margin: 10px auto 0; display: none; }
+    .paywall { border: 2px solid #f59e0b; background: #1e1b18; text-align: center; }
+    .price { font-size: 2rem; font-weight: 800; color: #fbbf24; margin: 10px 0; }
+    .client-item { background: #0f172a; padding: 14px; border-radius: 12px; margin-top: 12px; border-left: 4px solid #38bdf8; }
+    .btn-contact { display: block; text-align: center; background: #0284c7; margin-top: 10px; padding: 10px; border-radius: 8px; color: #fff; font-weight: bold; text-decoration: none; }
+    .btn-copy { background: #334155; padding: 8px; font-size: 0.85rem; margin-top: 8px; }
+    .ia-msg { background: #1e293b; padding: 10px; border-radius: 8px; font-size: 0.85rem; margin-top: 8px; color: #a7f3d0; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- ÉCRAN 1 : CONNEXION / INSCRIPTION VENDEUR -->
+    <div id="auth-screen" class="card">
+      <span class="badge">🎁 1er Essai Gratuit : 6 Vrais Acheteurs Offerts</span>
+      <h1>Radar Acheteurs IA</h1>
+      <p style="color:#94a3b8; font-size:0.9rem;">Connectez-vous ou inscrivez votre boutique pour détecter en direct les clients qui cherchent vos articles.</p>
+
+      <label>Nom de votre boutique (uniquement pour une 1re inscription)</label>
+      <input type="text" id="auth-boutique" placeholder="Ex: Chic Sacs Dakar">
+
+      <label>Votre numéro de téléphone *</label>
+      <input type="tel" id="auth-tel" placeholder="Ex: 77 123 45 67" required>
+
+      <label>Mot de passe *</label>
+      <input type="password" id="auth-mdp" placeholder="Choisissez un mot de passe" required>
+
+      <button id="btn-auth" onclick="connecterVendeur()">🚀 Accéder à mon espace vendeur</button>
+    </div>
+
+    <!-- ÉCRAN 2 : ESPACE VENDEUR (IMPORT PHOTO + PRIX + RECHERCHE) -->
+    <div id="app-screen" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="badge" id="badge-boutique">Boutique</span>
+          <a href="#" onclick="deconnexion()" style="color:#94a3b8; font-size:0.8rem;">Déconnexion</a>
+        </div>
+        <h1>Publier un article à vendre</h1>
+        <p style="color:#94a3b8; font-size:0.85rem;">Importez la photo et les infos de votre produit : notre IA analyse l'image et trouve les acheteurs correspondants.</p>
+
+        <label>📸 Photo de votre article</label>
+        <div class="upload-box" onclick="document.getElementById('photo-input').click()">
+          <span>Appuyez ici pour choisir une photo</span>
+          <input type="file" id="photo-input" accept="image/*" style="display:none;" onchange="preparerImage(event)">
+          <img id="preview-img" alt="Aperçu article">
+        </div>
+
+        <label>Nom de l'article *</label>
+        <input type="text" id="produit" placeholder="Ex: Sac à main cuir noir femme" required>
+
+        <label>Prix de vente (en FCFA) *</label>
+        <input type="number" id="prix" placeholder="Ex: 15000" required>
+
+        <label>Détails (couleur, taille, livraison...)</label>
+        <textarea id="details" rows="2" placeholder="Ex: Neuf, livraison rapide à Dakar et Thiès"></textarea>
+
+        <label>Zone de recherche</label>
+        <input type="text" id="ville" value="Sénégal">
+
+        <button id="btn-search" onclick="lancerRecherche()">🔍 Trouver des acheteurs maintenant</button>
+      </div>
+
+      <!-- MUR D'ABONNEMENT 35 000 FCFA / MOIS -->
+      <div id="paywall-box" class="card paywall hidden">
+        <h2 style="color:#fbbf24; margin-top:0;">🔒 Abonnement Mensuel Requis</h2>
+        <p>Vous avez utilisé votre recherche gratuite de <strong>6 clients</strong>.</p>
+        <p>Passez en illimité pendant 30 jours pour continuer à trouver des acheteurs pour tous vos articles :</p>
+        <div class="price">35 000 FCFA <span style="font-size:1rem; font-weight:normal;">/ mois</span></div>
+        <p style="font-size:0.9rem; color:#cbd5e1;">Payez via <strong>Wave ou Orange Money</strong> au :<br><strong style="font-size:1.2rem; color:#fff;">77 875 28 16</strong></p>
+        <a href="https://wa.me" target="_blank" style="display:block; background:#25D366; color:#fff; padding:12px; border-radius:10px; text-decoration:none; font-weight:bold; margin-top:12px;">📲 Envoyer le reçu sur WhatsApp</a>
+        
+        <hr style="border-color:#334155; margin:18px 0;">
+        <input type="text" id="code-activation" placeholder="Entrez le code d'activation reçu">
+        <button onclick="activerPro()" style="background:#f59e0b; color:#000;">🔓 Activer mon abonnement (30 jours)</button>
+      </div>
+
+      <!-- RÉSULTATS DES ACHETEURS -->
+      <div id="results-box" class="card hidden">
+        <h2 style="margin-top:0; font-size:1.2rem;">🎯 Acheteurs trouvés pour votre article :</h2>
+        <div id="statut-abo" style="font-size:0.85rem; color:#38bdf8; margin-bottom:10px;"></div>
+        <div id="liste-clients"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Nous mettrons ici le lien de ton serveur Render juste après
+    const API_URL = "https://onrender.com";
+    let utilisateurActuel = null;
+    let imageCompresseeBase64 = "";
+
+    async function connecterVendeur() {
+      const nom_boutique = document.getElementById("auth-boutique").value.trim();
+      const telephone = document.getElementById("auth-tel").value.trim();
+      const mot_de_passe = document.getElementById("auth-mdp").value.trim();
+      const btn = document.getElementById("btn-auth");
+
+      if (!telephone || !mot_de_passe) {
+        alert("Entrez votre numéro de téléphone et un mot de passe.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = "⏳ Connexion...";
+
+      try {
+        const res = await fetch(`${API_URL}/auth`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nom_boutique, telephone, mot_de_passe })
+        });
+        const data = await res.json();
+
+        if (data.statut === "OK") {
+          utilisateurActuel = telephone;
+          document.getElementById("badge-boutique").innerText = `🏪 ${data.nom_boutique}`;
+          document.getElementById("auth-screen").classList.add("hidden");
+          document.getElementById("app-screen").classList.remove("hidden");
+        } else {
+          alert(data.message);
+        }
+      } catch (e) {
+        alert("Impossible de joindre le serveur. Vérifiez votre connexion.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "🚀 Accéder à mon espace vendeur";
+      }
+    }
+
+    function deconnexion() {
+      utilisateurActuel = null;
+      document.getElementById("app-screen").classList.add("hidden");
+      document.getElementById("auth-screen").classList.remove("hidden");
+    }
+
+    function preparerImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const maxW = 600;
+          const scale = maxW / img.width;
+          canvas.width = maxW;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          imageCompresseeBase64 = canvas.toDataURL("image/jpeg", 0.7);
+          
+          const preview = document.getElementById("preview-img");
+          preview.src = imageCompresseeBase64;
+          preview.style.display = "block";
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function lancerRecherche() {
+      const produit = document.getElementById("produit").value.trim();
+      const prix = document.getElementById("prix").value.trim();
+      const details = document.getElementById("details").value.trim();
+      const ville = document.getElementById("ville").value.trim();
+      const btn = document.getElementById("btn-search");
+
+      if (!produit || !prix) {
