@@ -200,3 +200,4 @@ def activer_compte(data: DemandeActivation):
         sauvegarder_users(users)
         return {"statut": "ACTIVE", "message": "Abonnement 30 jours (35 000 FCFA) activé !"}
     return {"statut": "ERREUR", "message": "Compte introuvable."}
+
